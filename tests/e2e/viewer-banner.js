@@ -1,0 +1,21 @@
+const { boot, newPlayer, createRoom, joinRoom, chromium } = require('./harness');
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const srv = await boot(); const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const ps = []; for (const n of ['A', 'B', 'C']) ps.push(await newPlayer(browser, srv.url, n));
+  const code = await createRoom(ps[0]); await joinRoom(ps[1], code); await joinRoom(ps[2], code);
+  await ps[0].page.waitForFunction(() => !document.getElementById('startGameBtn').disabled); await ps[0].page.click('#startGameBtn');
+  for (const p of ps) await p.page.waitForSelector('#manHinhLop:not([hidden])'); await sleep(1000);
+  for (const p of ps) p.drawing = await p.page.evaluate(() => !document.getElementById('lyDoneBtn').hidden);
+  const drawer = ps.find(p => p.drawing), viewer = ps.find(p => !p.drawing);
+  const ban = (p) => p.page.evaluate(() => { const b = document.getElementById('lyBanner'); return b.hidden ? '' : b.textContent; });
+  await drawer.page.evaluate(() => DCTS.socket.disconnect());
+  await sleep(1200);
+  console.log('viewer banner during outage :', JSON.stringify(await ban(viewer)));
+  await viewer.page.screenshot({ path: require('node:os').tmpdir() + '/viewer-drawer-offline.png' });
+  await drawer.page.evaluate(() => DCTS.socket.connect());
+  await sleep(1500);
+  console.log('viewer banner after return  :', JSON.stringify(await ban(viewer)));
+  console.log('drawer pointer-events       :', await drawer.page.evaluate(() => getComputedStyle(document.getElementById('khungVeLop')).pointerEvents));
+  await browser.close(); await srv.close(); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

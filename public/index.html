@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="description" content="TriSketch — game vẽ nhiều người chơi trực tuyến với 3 chế độ: Vẽ & Đoán, Vẽ nối tiếp, Vẽ chồng lớp.">
+  <title>TriSketch</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="bg-orb orb-a" aria-hidden="true"></div>
+  <div class="bg-orb orb-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">✏️</div>
+      <div>
+        <div class="brand-name">TriSketch</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="ghost-btn" id="tutorialBtn" type="button">📘 Hướng dẫn</button>
+      <button class="ghost-btn icon-btn" id="soundBtn" type="button" title="Tắt / bật âm thanh" aria-label="Tắt / bật âm thanh" aria-pressed="false">🔊</button>
+      <button class="ghost-btn icon-btn" id="themeBtn" type="button" title="Đổi sáng / tối">🌙</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <!-- ================= MENU CHÍNH (screen: menu) ================= -->
+    <section class="page" id="pageMenu">
+      <div class="card hero-card menu-card">
+        <h1>Vẽ cùng bạn bè.<br><span>Chơi theo cách của bạn.</span></h1>
+        <p class="hero-copy">Ba chế độ vẽ trực tuyến cho nhóm 3–10 người.</p>
+        <div class="menu-actions">
+          <button class="menu-btn menu-btn-start" id="menuStartBtn" type="button">
+            <span class="menu-btn-icon" aria-hidden="true">▶</span>
+            <span class="menu-btn-text"><b>Bắt đầu</b><small>Tạo phòng mới và chọn chế độ</small></span>
+          </button>
+          <button class="menu-btn menu-btn-join" id="menuJoinBtn" type="button">
+            <span class="menu-btn-icon" aria-hidden="true">🚪</span>
+            <span class="menu-btn-text"><b>Vào phòng</b><small>Nhập mã 6 số của bạn bè</small></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CHỌN CHẾ ĐỘ (screen: mode-select) ================= -->
+    <section class="page" id="pageMode" hidden>
+      <div class="card mode-select-card">
+        <button class="ghost-btn back-btn" id="modeBackBtn" type="button">← Quay lại</button>
+        <div class="eyebrow">Bắt đầu</div>
+        <h2>Chọn chế độ chơi</h2>
+        <div class="mode-grid">
+          <button class="mode-card" type="button" data-mode="draw-guess">
+            <span class="mode-card-icon" aria-hidden="true">🎨</span>
+            <b>Vẽ &amp; Đoán</b>
+            <span class="mode-card-desc">Một người vẽ, cả phòng đoán từ khoá.</span>
+            <span class="mode-card-tags"><i>3–10 người</i><i>1–6 phút / lượt</i><i>Có chế độ Khó</i></span>
+          </button>
+          <button class="mode-card" type="button" data-mode="sequential">
+            <span class="mode-card-icon" aria-hidden="true">🧩</span>
+            <b>Vẽ nối tiếp</b>
+            <span class="mode-card-desc">Mỗi người vẽ tiếp một phần của bức tranh.</span>
+            <span class="mode-card-tags"><i>3–10 người</i><i>5–15 phút/người · bước 2p</i><i>Tải ảnh PNG</i></span>
+          </button>
+          <button class="mode-card" type="button" data-mode="layered">
+            <span class="mode-card-icon" aria-hidden="true">🗂️</span>
+            <b>Vẽ chồng lớp</b>
+            <span class="mode-card-desc">Mỗi người vẽ chồng một lớp lên tranh.</span>
+            <span class="mode-card-tags"><i>3–10 người</i><i>5–15 phút/người · bước 2p</i><i>Tải ảnh PNG</i></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VÀO PHÒNG (screen: join) ================= -->
+    <section class="page" id="page1" hidden>
+      <div class="card hero-card join-card">
+        <button class="ghost-btn back-btn" id="joinBackBtn" type="button">← Quay lại</button>
+        <div class="eyebrow">Vào phòng</div>
+        <h2>Nhập mã phòng</h2>
+
+        <div class="field">
+          <label for="username">Tên của bạn</label>
+          <input type="text" id="username" placeholder="Tên hiển thị" maxlength="30" autocomplete="off">
+          <div class="field-hint">Không trùng tên người khác.</div>
+        </div>
+
+        <div class="field" id="roomCodeField">
+          <label for="roomCode">Mã phòng</label>
+          <input type="text" id="roomCode" placeholder="6 chữ số" maxlength="6" inputmode="numeric" autocomplete="off">
+        </div>
+
+        <button class="primary-btn wide join-submit" id="joinBtn" type="button">🚪 Vào phòng</button>
+      </div>
+    </section>
+
+    <!-- ================= TRANG 2: TẠO PHÒNG ================= -->
+    <section class="page" id="page2" hidden>
+      <div class="card create-card">
+        <button class="ghost-btn back-btn" id="backToHomeBtn" type="button">← Quay lại</button>
+        <div class="eyebrow">Thiết lập phòng</div>
+        <h2>Tạo phòng mới</h2>
+        <div class="mode-badge" id="createModeBadge">🎨 Vẽ &amp; Đoán</div>
+
+        <div class="field create-name">
+          <label for="createName">Tên của bạn</label>
+          <input type="text" id="createName" placeholder="Tên hiển thị" maxlength="30" autocomplete="off">
+        </div>
+
+        <div class="room-code-display">
+          <span>Mã phòng của bạn</span>
+          <b id="generatedRoomId">------</b>
+          <small>Chia sẻ mã này để bạn bè tham gia</small>
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-head">
+            <label for="timeSlider" id="timeLabel">Thời gian vẽ mỗi lượt</label>
+            <output id="timeVal">3 phút</output>
+          </div>
+          <input type="range" id="timeSlider" min="1" max="6" step="1" value="3">
+          <div class="range-ticks" id="timeTicks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-head">
+            <label for="maxPlayersSlider">Số người tối đa</label>
+            <output id="maxPlayersVal">6 người</output>
+          </div>
+          <input type="range" id="maxPlayersSlider" min="3" max="10" step="1" value="6">
+          <div class="range-ticks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+        </div>
+
+        <div class="setting-block" id="createDifficultyBlock">
+          <div class="setting-head"><label id="difficultyLabel">Độ khó</label></div>
+          <div class="difficulty-toggle" id="difficultyToggle" role="radiogroup" aria-labelledby="difficultyLabel">
+            <button type="button" role="radio" aria-checked="true" data-difficulty="normal">☀️ Thường</button>
+            <button type="button" role="radio" aria-checked="false" data-difficulty="hard">🔦 Khó</button>
+          </div>
+          <div class="field-hint">Khó: người đoán chỉ thấy vùng quanh con trỏ người vẽ.</div>
+        </div>
+
+        <button class="primary-btn wide" id="finalCreateBtn" type="button">🚀 Bắt đầu tạo phòng</button>
+      </div>
+    </section>
+
+    <!-- ================= TRANG 3: PHÒNG CHỜ ================= -->
+    <section class="page" id="page3" hidden>
+      <div class="lobby-shell">
+        <div class="card lobby-head">
+          <div>
+            <div class="eyebrow">Phòng chờ</div>
+            <h2>Mã phòng <span class="room-code-inline" id="roomDisplayId">------</span></h2>
+          </div>
+          <div class="room-meta">
+            <span class="pill mode" id="roomMetaMode">🎨 Vẽ &amp; Đoán</span>
+            <span class="pill" id="roomMetaTime">⏱ 3 phút / lượt</span>
+            <span class="pill" id="roomMetaPlayers">👥 0/6 người</span>
+            <span class="pill" id="roomMetaDifficulty">☀️ Thường</span>
+          </div>
+        </div>
+
+        <div class="lobby-grid">
+          <div class="card players-card">
+            <div class="panel-title">Người chơi <span class="muted" id="playerCountLabel"></span></div>
+            <div id="playerList" class="player-list"></div>
+            <div class="lobby-note">Cần ít nhất 3 người để bắt đầu.</div>
+          </div>
+
+          <div class="card chat-card lobby-chat">
+            <div class="panel-title">Trò chuyện phòng chờ</div>
+            <div id="chatBox" class="chat-box"></div>
+            <div class="input-row">
+              <input type="text" id="chatInput" placeholder="Nhắn gì đó cho cả phòng..." maxlength="200" autocomplete="off">
+              <button class="primary-btn small" id="sendChatBtn" type="button">Gửi</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card lobby-actions">
+          <button class="danger-btn" id="leaveBtn" type="button">🚪 Rời phòng</button>
+          <button class="ghost-btn" id="shareBtn" type="button">🔗 Chia sẻ link</button>
+          <button class="primary-btn" id="startGameBtn" type="button">🎮 Bắt đầu chơi</button>
+        </div>
+
+        <div class="card host-settings" id="hostSettings" hidden>
+          <div class="panel-title">Cài đặt phòng</div>
+          <div class="host-settings-grid">
+            <div class="setting-block compact">
+              <div class="setting-head"><label for="hostTimeSlider" id="hostTimeLabel">Thời gian vẽ</label><output id="hostTimeVal">3 phút</output></div>
+              <input type="range" id="hostTimeSlider" min="1" max="6" step="1" value="3">
+            </div>
+            <div class="setting-block compact">
+              <div class="setting-head"><label for="hostMaxPlayersSlider">Số người tối đa</label><output id="hostMaxPlayersVal">6 người</output></div>
+              <input type="range" id="hostMaxPlayersSlider" min="3" max="10" step="1" value="6">
+            </div>
+            <div class="setting-block compact difficulty-block" id="hostDifficultyBlock">
+              <div class="setting-head"><label id="hostDifficultyLabel">Độ khó</label></div>
+              <div class="difficulty-toggle" id="hostDifficulty" role="radiogroup" aria-labelledby="hostDifficultyLabel">
+                <button type="button" role="radio" aria-checked="true" data-difficulty="normal">☀️ Thường</button>
+                <button type="button" role="radio" aria-checked="false" data-difficulty="hard">🔦 Khó (đèn pin)</button>
+              </div>
+              <div class="field-hint" id="hostDifficultyHint">Người đoán thấy toàn bộ canvas như bình thường.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TRANG 4: ĐẤU TRƯỜNG ================= -->
+    <section class="page game-page" id="manHinhTranDau" hidden>
+      <div class="card game-topbar">
+        <div class="role-block">
+          <div id="vaiTroHienTai" class="role-text">Đang chờ...</div>
+          <div id="turnLabel" class="turn-label"></div>
+        </div>
+        <div class="word-wrap">
+          <div class="word-label">TỪ KHOÁ</div>
+          <div id="hienThiTuKhoa" class="word-display">...</div>
+        </div>
+        <div class="timer-block">
+          <div id="nhanDongHo" class="timer-label">THỜI GIAN</div>
+          <div id="dongHoDemNguoc" class="timer-value">--:--</div>
+        </div>
+      </div>
+
+      <div class="card score-strip">
+        <div class="score-title">BẢNG ĐIỂM</div>
+        <div id="bangDiemTran" class="score-list"></div>
+      </div>
+
+      <div class="game-main">
+        <div class="card canvas-wrap">
+          <iframe id="khungVe" src="/drawing/" title="Bảng vẽ"></iframe>
+          <div id="lopPhuLuot" class="turn-overlay" hidden></div>
+        </div>
+
+        <aside class="game-side">
+          <div class="card side-card chat-card game-chat">
+            <div class="panel-title">Chat trận đấu</div>
+            <div id="chatBoxTran" class="chat-box"></div>
+            <div class="input-row">
+              <input type="text" id="inputChat" placeholder="Trò chuyện với mọi người..." maxlength="200" autocomplete="off">
+              <button class="primary-btn small" id="btnGuiChat" type="button">Gửi</button>
+            </div>
+          </div>
+
+          <div class="card side-card guess-card">
+            <div class="panel-title">Đoán từ khoá</div>
+            <div id="guessStatus" class="guess-status">Quan sát hình vẽ và nhập đáp án.</div>
+            <div class="input-row">
+              <input type="text" id="inputDoan" placeholder="Nhập đáp án..." maxlength="200" autocomplete="off">
+              <button class="primary-btn small" id="btnGuiDoan" type="button">Đoán</button>
+            </div>
+          </div>
+
+          <div class="card side-card report-card">
+            <div class="panel-title">An toàn trận đấu</div>
+            <button class="danger-outline-btn" id="reportBtn" type="button">🚨 Tố cáo người chơi</button>
+            <div class="muted small" id="reportInfo"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= TRANG 5: KẾT QUẢ ================= -->
+    <section class="page" id="manHinhKetQua" hidden>
+      <div class="card result-card">
+        <div class="eyebrow">Tổng kết trận đấu</div>
+        <h2>🏆 Bảng xếp hạng</h2>
+        <div id="resultNote" class="result-note"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Hạng</th><th>Tên</th><th>Điểm</th><th>Vi phạm</th></tr></thead>
+            <tbody id="bangDiemChungCuocBody"></tbody>
+          </table>
+        </div>
+        <div class="result-actions">
+          <button class="danger-btn" id="btnTroVe" type="button">🚪 Rời</button>
+          <button class="primary-btn" id="btnChoiTiep" type="button">🔁 Tiếp tục</button>
+        </div>
+        <div id="ghiChuChoiTiep" class="muted small"></div>
+      </div>
+    </section>
+
+    <!-- ================= CHẾ ĐỘ 2: ĐẤU TRƯỜNG VẼ NỐI TIẾP (screen: playing) ================= -->
+    <section class="page game-page seq-page" id="manHinhNoiTiep" hidden>
+      <div class="card game-topbar seq-topbar">
+        <div class="role-block">
+          <div id="seqRole" class="role-text">Đang chờ...</div>
+          <div id="seqTurnLabel" class="turn-label"></div>
+        </div>
+        <div class="seq-actions">
+          <button class="primary-btn" id="seqDoneBtn" type="button" hidden>✅ Xong</button>
+        </div>
+        <div class="timer-block">
+          <div id="seqTimerLabel" class="timer-label">THỜI GIAN</div>
+          <div id="seqTimer" class="timer-value">--:--</div>
+        </div>
+      </div>
+
+      <div class="card score-strip">
+        <div class="score-title">THỨ TỰ VẼ</div>
+        <div id="seqOrder" class="score-list seq-order"></div>
+      </div>
+
+      <div class="card topic-strip" id="seqTopic" hidden>
+        <span class="topic-label">🎲 CHỦ ĐỀ</span>
+        <b class="topic-word" id="seqTopicWord"></b>
+        <span class="topic-cat" id="seqTopicCat"></span>
+        <span class="topic-hints" id="seqTopicHints"></span>
+      </div>
+
+      <div class="game-main">
+        <div class="card canvas-wrap seq-canvas-wrap">
+          <iframe id="khungVeNoiTiep" src="/drawing/" title="Bảng vẽ nối tiếp"></iframe>
+          <!-- Phát lại time-lapse (cuối ván): canvas riêng thay cho bảng vẽ, máy quay trượt xuống theo từng phần -->
+          <div id="seqReplay" class="ly-replay seq-replay" hidden>
+            <div class="seq-replay-stage ly-replay-stage">
+              <canvas id="seqReplayCanvas" aria-label="Phát lại từng phần của bức tranh nối tiếp"></canvas>
+              <button id="seqReplayPaused" class="ly-replay-paused" type="button" aria-label="Tiếp tục">⏸ Tạm dừng — bấm để tiếp tục</button>
+            </div>
+            <div class="seq-replay-bar ly-replay-bar">
+              <button id="seqReplayPlay" class="ly-replay-btn" type="button" aria-label="Tạm dừng">⏸</button>
+              <div id="seqReplayProgress" class="ly-replay-progress" role="progressbar" aria-label="Tiến độ phát lại" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <i id="seqReplayFill" class="fill"></i>
+                <span id="seqReplayTicks" class="ticks"></span>
+              </div>
+              <div id="seqReplaySpeed" class="ly-replay-speed" role="group" aria-label="Tốc độ phát lại">
+                <button type="button" data-speed="1" class="on" aria-pressed="true">1x</button>
+                <button type="button" data-speed="2" aria-pressed="false">2x</button>
+                <button type="button" data-speed="4" aria-pressed="false">4x</button>
+              </div>
+              <button id="seqReplaySkip" class="ly-replay-skip" type="button">⏭ Bỏ qua</button>
+            </div>
+          </div>
+          <div id="seqBanner" class="seq-banner" hidden></div>
+          <div id="seqSecret" class="seq-secret" hidden>
+            <div class="seq-secret-icon" aria-hidden="true">🤫</div>
+            <b id="seqSecretTitle">Chưa tới lượt bạn</b>
+            <span id="seqSecretText">Bức tranh được giữ kín.</span>
+          </div>
+        </div>
+
+        <aside class="game-side">
+          <div class="card side-card chat-card game-chat">
+            <div class="panel-title">Chat trận đấu</div>
+            <div id="chatBoxNoiTiep" class="chat-box"></div>
+            <div class="input-row">
+              <input type="text" id="inputChatNoiTiep" placeholder="Trò chuyện với mọi người..." maxlength="200" autocomplete="off">
+              <button class="primary-btn small" id="btnGuiChatNoiTiep" type="button">Gửi</button>
+            </div>
+          </div>
+          <div class="card side-card seq-help">
+            <div class="panel-title">Cách chơi</div>
+            <p id="seqHelp" class="muted small">Chỉ người vẽ đầu tiên thấy chủ đề. Người sau vẽ tiếp từ dải đáy của người trước.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= CHẾ ĐỘ 2: KẾT QUẢ (screen: result) ================= -->
+    <section class="page" id="manHinhKetQuaNoiTiep" hidden>
+      <div class="card result-card seq-result">
+        <div class="eyebrow">Tác phẩm chung</div>
+        <h2>🖼️ Bức tranh hoàn chỉnh</h2>
+        <div id="seqResultNote" class="result-note"></div>
+        <div id="seqResultTopic" class="result-topic" hidden></div>
+        <div class="seq-download-row ly-result-tools">
+          <button class="primary-btn" id="seqDownloadBtn" type="button">⬇️ Tải ảnh PNG</button>
+          <button class="ghost-btn" id="seqReplayAgainBtn" type="button">▶️ Xem lại time-lapse</button>
+        </div>
+        <div class="seq-artwork-wrap" id="seqArtworkWrap">
+          <canvas id="seqArtwork" aria-label="Bức tranh ghép từ tất cả người chơi"></canvas>
+        </div>
+        <div class="panel-title seq-contrib-title">Người tham gia theo thứ tự (từ trên xuống)</div>
+        <ol id="seqContributors" class="seq-contributors"></ol>
+        <div class="result-actions">
+          <button class="danger-btn" id="seqLeaveBtn" type="button">🚪 Rời</button>
+          <button class="primary-btn" id="seqContinueBtn" type="button">🔁 Tiếp tục</button>
+        </div>
+        <div id="seqContinueNote" class="muted small"></div>
+      </div>
+    </section>
+
+    <!-- ================= CHẾ ĐỘ 3: ĐẤU TRƯỜNG VẼ CHỒNG LỚP (screen: playing) ================= -->
+    <section class="page game-page seq-page ly-page" id="manHinhLop" hidden>
+      <div class="card game-topbar seq-topbar">
+        <div class="role-block">
+          <div id="lyRole" class="role-text">Đang chờ...</div>
+          <div id="lyTurnLabel" class="turn-label"></div>
+        </div>
+        <div class="seq-actions">
+          <button class="primary-btn" id="lyDoneBtn" type="button" hidden>✅ Xong</button>
+        </div>
+        <div class="timer-block">
+          <div id="lyTimerLabel" class="timer-label">THỜI GIAN</div>
+          <div id="lyTimer" class="timer-value">--:--</div>
+        </div>
+      </div>
+
+      <div class="card score-strip">
+        <div class="score-title">THỨ TỰ VẼ</div>
+        <div id="lyOrder" class="score-list seq-order"></div>
+      </div>
+
+      <div class="card topic-strip" id="lyTopic" hidden>
+        <span class="topic-label">🎲 CHỦ ĐỀ</span>
+        <b class="topic-word" id="lyTopicWord"></b>
+        <span class="topic-cat" id="lyTopicCat"></span>
+        <span class="topic-hints" id="lyTopicHints"></span>
+      </div>
+
+      <div class="game-main">
+        <div class="card canvas-wrap seq-canvas-wrap">
+          <iframe id="khungVeLop" src="/drawing/" title="Bảng vẽ chồng lớp"></iframe>
+
+          <!-- Phát lại time-lapse (pha REPLAY): canvas riêng thay cho bảng vẽ -->
+          <div id="lyReplay" class="ly-replay" hidden>
+            <div class="ly-replay-stage">
+              <canvas id="lyReplayCanvas" aria-label="Phát lại từng lớp tranh"></canvas>
+              <button id="lyReplayPaused" class="ly-replay-paused" type="button" aria-label="Tiếp tục">⏸ Tạm dừng — bấm để tiếp tục</button>
+            </div>
+            <div class="ly-replay-bar">
+              <button id="lyReplayPlay" class="ly-replay-btn" type="button" aria-label="Tạm dừng">⏸</button>
+              <div id="lyReplayProgress" class="ly-replay-progress" role="progressbar" aria-label="Tiến độ phát lại" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <i id="lyReplayFill" class="fill"></i>
+                <span id="lyReplayTicks" class="ticks"></span>
+              </div>
+              <div id="lyReplaySpeed" class="ly-replay-speed" role="group" aria-label="Tốc độ phát lại">
+                <button type="button" data-speed="1" class="on" aria-pressed="true">1x</button>
+                <button type="button" data-speed="2" aria-pressed="false">2x</button>
+                <button type="button" data-speed="4" aria-pressed="false">4x</button>
+              </div>
+              <button id="lyReplaySkip" class="ly-replay-skip" type="button">⏭ Bỏ qua</button>
+            </div>
+          </div>
+          <div id="lyBanner" class="seq-banner" hidden></div>
+        </div>
+
+        <aside class="game-side">
+          <div class="card side-card chat-card game-chat">
+            <div class="panel-title">Chat trận đấu</div>
+            <div id="chatBoxLop" class="chat-box"></div>
+            <div class="input-row">
+              <input type="text" id="inputChatLop" placeholder="Trò chuyện với mọi người..." maxlength="200" autocomplete="off">
+              <button class="primary-btn small" id="btnGuiChatLop" type="button">Gửi</button>
+            </div>
+          </div>
+          <div class="card side-card ly-layers-card">
+            <div class="panel-title">Các lớp (✏️ = đang vẽ)</div>
+            <ol id="lyLayerList" class="ly-layer-list"></ol>
+            <p id="lyLayerEmpty" class="muted small">Chưa có lớp nào.</p>
+          </div>
+          <div class="card side-card seq-help">
+            <div class="panel-title">Cách chơi</div>
+            <p id="lyHelp" class="muted small">Chỉ người vẽ đầu tiên thấy chủ đề. Mỗi người vẽ chồng một lớp lên tranh.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= CHẾ ĐỘ 3: KẾT QUẢ (screen: result) ================= -->
+    <section class="page" id="manHinhKetQuaLop" hidden>
+      <div class="card result-card seq-result ly-result">
+        <div class="eyebrow">Tác phẩm chung</div>
+        <h2>🗂️ Bức tranh chồng lớp</h2>
+        <div id="lyResultNote" class="result-note"></div>
+        <div id="lyResultTopic" class="result-topic" hidden></div>
+        <div class="seq-download-row ly-result-tools">
+          <button class="primary-btn" id="lyDownloadBtn" type="button">⬇️ Tải ảnh PNG</button>
+          <button class="ghost-btn" id="lyReplayAgainBtn" type="button">▶️ Xem lại time-lapse</button>
+        </div>
+        <div class="seq-artwork-wrap ly-artwork-wrap">
+          <canvas id="lyArtwork" aria-label="Bức tranh xếp chồng từ tất cả các lớp"></canvas>
+        </div>
+        <div class="panel-title seq-contrib-title">Người chơi theo thứ tự vẽ (lớp 1 ở dưới cùng)</div>
+        <ol id="lyContributors" class="seq-contributors ly-roster"></ol>
+        <div class="result-actions">
+          <button class="danger-btn" id="lyLeaveBtn" type="button">🚪 Rời</button>
+          <button class="primary-btn" id="lyContinueBtn" type="button">🔁 Ở lại phòng</button>
+        </div>
+        <div id="lyContinueNote" class="muted small"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MODAL: HƯỚNG DẪN ================= -->
+  <div class="modal" id="tutorialModal" hidden>
+    <div class="modal-backdrop" data-close="tutorial"></div>
+    <div class="modal-card tutorial-card" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+      <div class="modal-head">
+        <h2 id="tutorialTitle">HƯỚNG DẪN CHƠI</h2>
+        <button class="ghost-btn icon-btn" data-close="tutorial" type="button">✕</button>
+      </div>
+      <div class="tutorial-body">
+        <p>Chào mừng đến <b>TriSketch</b> — game vẽ trực tuyến cho nhóm 3–10 người.</p>
+
+        <h3>1. Vào phòng</h3>
+        <ul>
+          <li>Tạo phòng, chọn chế độ rồi chia sẻ mã 6 số hoặc link mời.</li>
+          <li>Host chỉnh thời gian, số người và bắt đầu khi có ít nhất <b>3 người</b>.</li>
+          <li>Mất kết nối được giữ chỗ <b>30 giây</b>.</li>
+        </ul>
+
+        <h3>2. Điều khiển chung</h3>
+        <ul>
+          <li>Dùng bút, tẩy, màu, cỡ nét, hoàn tác và làm lại trên bảng vẽ.</li>
+          <li>Chat trong phòng chờ và trong trận là hai khung riêng.</li>
+          <li>Nút âm thanh và sáng/tối nằm ở thanh trên cùng.</li>
+        </ul>
+
+        <h3>3. Vẽ &amp; Đoán</h3>
+        <ul>
+          <li>Mỗi lượt một người vẽ từ khoá bí mật, cả phòng đoán.</li>
+          <li>Host chọn <b>1–6 phút</b> mỗi lượt; hết giờ vẽ có thêm <b>60 giây</b> đoán.</li>
+          <li>Từ khoá gợi ý dần, tối đa một nửa số chữ. Đoán sai chờ <b>10 giây</b>.</li>
+          <li>Đáp án phân biệt dấu tiếng Việt.</li>
+          <li>Điểm tối đa <b>10/lượt</b>: đoán càng sớm càng cao; người vẽ được điểm theo số người đoán đúng.</li>
+          <li>Chế độ <b>Khó</b>: người đoán chỉ thấy vùng quanh con trỏ người vẽ.</li>
+          <li>Tố cáo: giới hạn chung của phòng; bình chọn 20 giây, cần 2/3 đồng ý.</li>
+        </ul>
+
+        <h3>4. Vẽ nối tiếp</h3>
+        <ul>
+          <li>Thứ tự ngẫu nhiên; mỗi người <b>5–15 phút</b> (bước 2 phút).</li>
+          <li><b>Chỉ người vẽ đầu tiên thấy chủ đề.</b> Người sau chỉ thấy dải đáy tranh của người trước.</li>
+          <li>Bấm <b>Xong</b> hai lần để khoá phần của mình.</li>
+          <li>Cuối ván xem tranh dài, time-lapse và tải PNG.</li>
+        </ul>
+
+        <h3>5. Vẽ chồng lớp</h3>
+        <ul>
+          <li>Thứ tự ngẫu nhiên; mỗi người <b>5–15 phút</b> (bước 2 phút).</li>
+          <li><b>Chỉ người vẽ đầu tiên thấy chủ đề.</b> Người sau thấy các lớp đã xong và vẽ chồng lên.</li>
+          <li>Quá trình vẽ được giữ kín; cuối ván xem time-lapse và tải PNG.</li>
+        </ul>
+
+        <h3>6. Kết thúc ván</h3>
+        <ul>
+          <li>Mọi người bấm <b>Ở lại phòng</b>; host bấm <b>Ván mới</b> cũng tính <b>+1 xác nhận</b>.</li>
+          <li>Đủ <b>3 xác nhận</b> (tính cả host), phòng tự về phòng chờ. Host bấm <b>Bắt đầu</b> để chơi ván mới.</li>
+          <li>Mở link phòng khác khi đang chơi sẽ hỏi trước khi chuyển phòng.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TỐ CÁO ================= -->
+  <div class="modal" id="reportModal" hidden>
+    <div class="modal-backdrop" data-close="report"></div>
+    <div class="modal-card report-modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <div class="modal-head">
+        <h2 id="reportTitle">🚨 Tố cáo người chơi</h2>
+        <button class="ghost-btn icon-btn" data-close="report" type="button">✕</button>
+      </div>
+      <p class="muted">Chọn người chơi và lý do. Cả phòng sẽ bình chọn trong 20 giây.</p>
+      <div class="field">
+        <label for="reportTarget">Người bị tố cáo</label>
+        <select id="reportTarget"></select>
+      </div>
+      <div class="field">
+        <label for="reportReason">Lý do</label>
+        <select id="reportReason">
+          <option value="tiet_lo_dap_an">Tiết lộ đáp án</option>
+          <option value="thong_dong">Thông đồng</option>
+          <option value="pha_hoai">Phá hoại trận đấu</option>
+          <option value="gian_lan_diem">Gian lận tính điểm</option>
+          <option value="hanh_vi_khong_phu_hop">Hành vi không phù hợp</option>
+        </select>
+      </div>
+      <div id="reportModalInfo" class="muted small"></div>
+      <div class="modal-actions">
+        <button class="ghost-btn" data-close="report" type="button">Huỷ</button>
+        <button class="danger-btn" id="submitReportBtn" type="button">Gửi tố cáo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CHUYỂN PHÒNG ================= -->
+  <div class="modal" id="switchRoomModal" hidden>
+    <div class="modal-backdrop" data-close="switchRoom"></div>
+    <div class="modal-card switch-room-modal" role="dialog" aria-modal="true" aria-labelledby="switchRoomTitle">
+      <div class="modal-head">
+        <h2 id="switchRoomTitle">🔄 Chuyển phòng?</h2>
+        <button class="ghost-btn icon-btn" data-close="switchRoom" type="button">✕</button>
+      </div>
+      <p class="switch-room-body" id="switchRoomBody"></p>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="switchRoomStayBtn" type="button">Ở lại phòng cũ</button>
+        <button class="primary-btn" id="switchRoomGoBtn" type="button">Chuyển phòng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: BÌNH CHỌN ================= -->
+  <div class="modal" id="voteModal" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card vote-modal" role="dialog" aria-modal="true" aria-labelledby="voteTitle">
+      <div class="modal-head">
+        <h2 id="voteTitle">⚖️ Bình chọn tố cáo</h2>
+        <span class="pill" id="voteCountdown">20s</span>
+      </div>
+      <div id="voteBody" class="vote-body"></div>
+      <div class="vote-meter"><div id="voteYesBar"></div><div id="voteNoBar"></div></div>
+      <div class="vote-counts"><span id="voteYes">Đồng ý: 0</span><span id="voteNo">Không đồng ý: 0</span></div>
+      <div class="modal-actions" id="voteActions">
+        <button class="danger-btn" id="voteYesBtn" type="button">Đồng ý tố cáo</button>
+        <button class="ghost-btn" id="voteNoBtn" type="button">Không đồng ý</button>
+      </div>
+      <div id="voteNote" class="muted small"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/sound.js"></script>
+  <script src="/client.js" defer></script>
+  <script src="/sequential.js" defer></script>
+  <script src="/layered.js" defer></script>
+</body>
+</html>
